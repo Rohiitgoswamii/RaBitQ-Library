@@ -434,3 +434,26 @@ def test_reject_mismatched_clustering_file(tmp_path, field, value, message):
     np.savez(path, **saved)
     with pytest.raises(ValueError, match=message):
         utils.load_clusters(path, (3, 4), "l2")
+
+
+def test_text_embedding_search_from_npy(tmp_path):
+    rng = np.random.default_rng(42)
+    data = rng.standard_normal((8, 64), dtype=np.float32)
+    vectors_path = tmp_path / "embeddings.npy"
+    np.save(vectors_path, np.concatenate([data, data[[2, 5]] * 2]))
+    index_path = tmp_path / "texts.index"
+    output = run_example(
+        "text_embeddings_search.py",
+        "--embeddings",
+        vectors_path,
+        "--index",
+        index_path,
+        "-k",
+        1,
+        blocked="sentence_transformers",
+    )
+    assert index_path.is_file()
+    assert output.count("similarity=") == 2
+    assert "Customers can request a refund within thirty days." in output
+    assert "To change your password, open account settings." in output
+    assert "Recall@1 against exact NumPy search: 1.0000" in output

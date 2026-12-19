@@ -85,3 +85,29 @@ python sample/python/clustering_cli/ivf.py data/gist/gist_base.fvecs 4096 \
 Use `--method rabitq` for flat assignment or the optional positional `ip` metric
 with normalized input. For reusable Python index inputs in `.npz`, use
 `kmeans_clustering.py` above.
+
+## Search text embeddings with cosine similarity
+
+From the repository root, run the example with a small Sentence Transformers
+model and the built-in sentences and queries:
+
+```sh
+python -m pip install sentence-transformers
+python sample/python/text_embeddings_search.py --index texts.index
+```
+
+The first run may download the model; there is no dataset download.
+The example saves and reloads a cosine HNSW index, prints the retrieved
+sentences with similarity (`1 - distance`), and measures recall against exact
+cosine search in NumPy. It uses a temporary index unless you supply `--index`.
+
+To run offline, supply a float matrix with one row per corpus sentence,
+followed by one row per query, all embedded with the same model. Use
+`--corpus` for a UTF-8 sentence file and repeat `--query` for multiple queries:
+
+```sh
+python sample/python/text_embeddings_search.py --embeddings embeddings.npy \
+  --corpus sentences.txt --query "How do I get a refund?" -k 3
+```
+
+Only the live embedding path imports Sentence Transformers.
